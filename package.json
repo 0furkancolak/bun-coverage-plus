@@ -10,6 +10,13 @@
     "istanbul",
     "html report"
   ],
+  "author": "0furkancolak",
+  "homepage": "https://github.com/0furkancolak/bun-coverage-plus#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0furkancolak/bun-coverage-plus.git"
+  },
+  "bugs": "https://github.com/0furkancolak/bun-coverage-plus/issues",
   "license": "MIT",
   "type": "module",
   "bin": {
