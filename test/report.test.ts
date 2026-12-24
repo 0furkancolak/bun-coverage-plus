@@ -169,7 +169,8 @@ describe("createReport", () => {
 describe("html", () => {
   test("escapes source, paths and titles", async () => {
     const source = `export const a = "</td><script>alert('1')</script>&amp;"\r\n`
-    const file = `a"><img src=x onerror=alert(1)>'.ts`
+    // Windows does not allow quotes and angle brackets in file names.
+    const file = process.platform === "win32" ? "a&'.ts" : `a"><img src=x onerror=alert(1)>'.ts`
     const root = project({ [file]: source })
     const report = await createReport({ lcov: record(file, [[1, 1]]), root })
     const pages = [...toHtml(report, { title: "<b>T</b>" }).values()]

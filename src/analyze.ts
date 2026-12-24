@@ -72,14 +72,19 @@ export async function analyzeFiles(files: readonly string[]): Promise<AnalyzeRes
 const temporaryDirectory = async (): Promise<string> =>
   realpath(await mkdtemp(path.join(tmpdir(), "bun-coverage-plus-")))
 
-/** Splits files into batches in which no two files have the same output name. */
+const driveOf = (file: string): string => path.parse(path.resolve(file)).root.toLowerCase()
+
+/** Splits files into batches on one drive in which no two files have the same output name. */
 function batches(files: readonly string[]): string[][] {
-  const out: { files: string[]; names: Set<string> }[] = []
+  const out: { files: string[]; names: Set<string>; drive: string }[] = []
   for (const file of files) {
     const name = file.replace(/\.[^./\\]+$/, "").toLowerCase()
-    let batch = out.findLast((b) => b.files.length < BATCH && !b.names.has(name))
+    const drive = driveOf(file)
+    let batch = out.findLast(
+      (b) => b.drive === drive && b.files.length < BATCH && !b.names.has(name),
+    )
     if (!batch) {
-      batch = { files: [], names: new Set() }
+      batch = { files: [], names: new Set(), drive }
       out.push(batch)
     }
     batch.files.push(file)
@@ -94,6 +99,11 @@ function firstError(output: string): string {
 
 async function transpile(files: string[]): Promise<Map<string, SourceAnalysis> | string> {
   const outdir = await temporaryDirectory()
+  // On Windows, `bun build` 1.5.0 does not find files on another drive than the working directory,
+  // and still exits with 0.
+  const [first] = files
+  const sameDrive = first === undefined || driveOf(first) === driveOf(process.cwd())
+  const cwd = sameDrive ? process.cwd() : path.dirname(first)
   try {
     const child = Bun.spawn(
       [
@@ -108,7 +118,13 @@ async function transpile(files: string[]): Promise<Map<string, SourceAnalysis> |
         `--outdir=${outdir}`,
         ...files,
       ],
-      { stdin: "ignore", stdout: "ignore", stderr: "pipe", env: { ...process.env, NO_COLOR: "1" } },
+      {
+        cwd,
+        stdin: "ignore",
+        stdout: "ignore",
+        stderr: "pipe",
+        env: { ...process.env, NO_COLOR: "1" },
+      },
     )
     const [stderr, code] = await Promise.all([child.stderr.text(), child.exited])
     if (code !== 0) return stderr || `bun build exited with code ${code}`
@@ -125,7 +141,7 @@ async function transpile(files: string[]): Promise<Map<string, SourceAnalysis> |
       const code = await readFile(mapFile.slice(0, -4), "utf8")
       const [source] = map.sources
       // Bun has written paths relative to the output, to the working directory, and absolute.
-      const file = source && resolveSource(source, [path.dirname(mapFile), process.cwd()], wanted)
+      const file = source && resolveSource(source, [path.dirname(mapFile), cwd], wanted)
       if (file) analyses.set(file, analyzeOutput(code, decodeMappings(map.mappings)))
       else if (files.length === 1 && files[0] !== undefined) {
         analyses.set(files[0], analyzeOutput(code, decodeMappings(map.mappings)))

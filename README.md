@@ -111,7 +111,7 @@ bun scripts/agreement.ts coverage/lcov.info --verbose   # from a clone of this r
 - **Files outside the project root** keep the numbers Bun reported, but their source is never read or shown.
 - With `--bail`, Bun writes no coverage when a test fails, so there is no report.
 - Of a bunfig's `coverageThreshold`, nothing is enforced here. Use `--lines` and `--functions`.
-- Developed and tested on Linux. Windows paths in lcov files are covered by tests, but the tool has not been run on Windows or macOS.
+- CI runs on Linux, macOS and Windows, but the comparison with Bun's own lines above was made on Linux only.
 
 ### bunfig.toml
 

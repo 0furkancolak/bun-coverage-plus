@@ -17,7 +17,12 @@ describe("normalizeSourcePath", () => {
     ["c:\\Repo\\src\\a.ts", "C:\\repo\\", "src/a.ts"],
     ["C:\\repo\\..\\secret.ts", "C:\\repo", "C:/secret.ts"],
     ["D:\\other\\a.ts", "C:\\repo", "D:/other/a.ts"],
-    ["src/odd\\name.ts", "/repo", "src/odd\\name.ts"],
+    // A backslash can be part of a name, except on Windows.
+    [
+      "src/odd\\name.ts",
+      "/repo",
+      process.platform === "win32" ? "src/odd/name.ts" : "src/odd\\name.ts",
+    ],
   ])("%s in %s", (input, root, expected) => {
     expect(normalizeSourcePath(input, root)).toBe(expected)
   })
