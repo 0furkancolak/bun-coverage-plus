@@ -1,0 +1,9 @@
+[test]
+root = "test"
+
+[fmt]
+printWidth = 100
+semi = false
+
+[lint]
+ignorePatterns = ["dist", "coverage", "test/fixtures"]

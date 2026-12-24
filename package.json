@@ -1,0 +1,45 @@
+{
+  "name": "bun-coverage-plus",
+  "version": "0.1.0",
+  "description": "Complete coverage reports for bun test: files no test loaded, ignore comments, HTML",
+  "keywords": [
+    "bun",
+    "bun test",
+    "coverage",
+    "lcov",
+    "istanbul",
+    "html report"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "bun-coverage-plus": "dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/types/index.d.ts",
+  "files": [
+    "dist/*.js",
+    "dist/types/*.d.ts"
+  ],
+  "engines": {
+    "bun": ">=1.5.0"
+  },
+  "scripts": {
+    "build": "bun run scripts/build.ts",
+    "prepack": "bun run build",
+    "lint": "bun lint --no-script",
+    "check": "bun check --no-script",
+    "test": "bun test",
+    "coverage": "bun src/cli.ts --exclude scripts --lines 80 --functions 80",
+    "agreement": "bun run scripts/agreement.ts"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0"
+  }
+}
