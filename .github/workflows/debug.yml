@@ -13,7 +13,7 @@ jobs:
           bun-version: 1.5.0
       - shell: bash
         run: |
-          pwd; echo "$TEMP"
+          set +e; pwd; echo "$TEMP"
           try() { # label, cwd, file, outdir, extra
             mkdir -p "$4"; (cd "$2"; bun build --no-bundle --target=bun --sourcemap=external --outdir="$4" $5 "$3"); echo "[$1] exit $?"; find "$4" -type f; cat "$4"/*.map 2>/dev/null | head -c 300; echo
           }
