@@ -1,25 +1,28 @@
 name: debug
+
 on:
   push:
     branches: [fix/windows]
+
 permissions:
   contents: read
+
 jobs:
-  win:
-    runs-on: windows-latest
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.5.0
-      - shell: bash
-        run: |
-          set +e; pwd; echo "$TEMP"
-          try() { # label, cwd, file, outdir, extra
-            mkdir -p "$4"; (cd "$2"; bun build --no-bundle --target=bun --sourcemap=external --outdir="$4" $5 "$3"); echo "[$1] exit $?"; find "$4" -type f; cat "$4"/*.map 2>/dev/null | head -c 300; echo
-          }
-          mkdir -p /c/t/src /d/t/src; echo 'export const a = 1' > /c/t/src/a.ts; cp /c/t/src/a.ts /d/t/src/a.ts
-          try "cwd D, file C, out C" /d/t 'C:\t\src\a.ts' 'C:\o1'
-          try "cwd C, file C, out C" /c/t 'C:\t\src\a.ts' 'C:\o2'
-          try "cwd D, file C, out C, root" /d/t 'C:\t\src\a.ts' 'C:\o3' '--root=C:\t'
-          try "cwd D, file D, out C" /d/t 'D:\t\src\a.ts' 'C:\o4'
-          find /c/t /d/t -type f
+      - run: bun install --frozen-lockfile
+      - run: bun fmt --check
+      - run: bun lint
+      - run: bun check
+      # Runs the tests, then reports on this repository with the tool itself.
+      - run: bun run coverage
+      - run: bun pm pack --dry-run
